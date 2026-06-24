@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tushar Kumar Singh — Data Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F7FA;
+    --bg-raised:#FFFFFF;
+    --ink:#13161C;
+    --ink-soft:#3B4250;
+    --slate:#878FA0;
+    --line:#DEE2EA;
+    --accent:#2E5EAA;
+    --accent-soft:#E7EDF7;
+    --amber:#D97F35;
+    --amber-soft:#FBEADC;
+    --radius:10px;
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:var(--accent); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- NAV / PIPELINE ---------- */
+  .pipeline-nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(246,247,250,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .pipeline-nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .brand{
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:500;
+    letter-spacing:0.02em;
+    color:var(--ink);
+  }
+  .brand span{color:var(--accent);}
+
+  .stages{
+    display:flex;
+    align-items:center;
+    list-style:none;
+    gap:0;
+  }
+  .stages li{position:relative;}
+  .stages a{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--slate);
+    padding:8px 16px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:color 0.2s ease;
+  }
+  .stages a:hover{color:var(--ink); text-decoration:none;}
+  .stages .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--line);
+    transition:background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .stages li:not(:last-child)::after{
+    content:'';
+    position:absolute;
+    right:0; top:50%;
+    width:8px; height:1px;
+    background:var(--line);
+  }
+  .stages a.active{color:var(--ink);}
+  .stages a.active .dot{
+    background:var(--amber);
+    box-shadow:0 0 0 4px var(--amber-soft);
+  }
+
+  .nav-toggle{display:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:160px 0 96px;
+    position:relative;
+    overflow:hidden;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:18px; height:1px;
+    background:var(--accent);
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(38px, 6vw, 64px);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+    max-width:780px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--accent);
+  }
+  .hero p.lede{
+    margin-top:24px;
+    font-size:18px;
+    color:var(--ink-soft);
+    max-width:560px;
+  }
+  .hero-actions{
+    margin-top:36px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--body);
+    font-weight:600;
+    font-size:14px;
+    padding:13px 24px;
+    border-radius:8px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-primary:hover{background:var(--accent); text-decoration:none; transform:translateY(-1px);}
+  .btn-ghost{background:transparent; color:var(--ink); border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--ink); text-decoration:none;}
+
+  /* pipeline diagram */
+  .flow{
+    margin-top:80px;
+    display:flex;
+    align-items:center;
+    gap:0;
+    overflow-x:auto;
+    padding-bottom:8px;
+  }
+  .flow-stage{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    min-width:120px;
+    position:relative;
+  }
+  .flow-node{
+    width:56px; height:56px;
+    border-radius:14px;
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-soft);
+    box-shadow:0 1px 2px rgba(20,24,31,0.04);
+  }
+  .flow-label{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--slate);
+  }
+  .flow-line{
+    flex:1 1 auto;
+    height:1px;
+    background:var(--line);
+    min-width:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .flow-line::after{
+    content:'';
+    position:absolute;
+    top:0; left:-30%;
+    width:30%; height:100%;
+    background:var(--accent);
+    animation:flow 3.2s linear infinite;
+  }
+  @keyframes flow{
+    0%{left:-30%;}
+    100%{left:100%;}
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{
+    padding:96px 0;
+    border-top:1px solid var(--line);
+  }
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:48px;
+    flex-wrap:wrap;
+  }
+  .sec-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--amber);
+  }
+  .sec-head h2{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(26px, 3.4vw, 36px);
+    margin-top:8px;
+  }
+  .sec-note{
+    font-size:14px;
+    color:var(--slate);
+    max-width:280px;
+    text-align:right;
+  }
+  @media (max-width:720px){
+    .sec-note{display:none;}
+  }
+
+  /* ---------- ABOUT / PROCESS ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:64px;
+  }
+  .about-grid p{color:var(--ink-soft); font-size:16px; margin-bottom:16px;}
+  .about-grid p:last-child{margin-bottom:0;}
+
+  .edu-card{
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+  }
+  .edu-card .deg{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:18px;
+  }
+  .edu-card .inst{
+    color:var(--accent);
+    font-size:14px;
+    margin-top:4px;
+    font-weight:500;
+  }
+  .edu-card .when{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--slate);
+    margin-top:6px;
+  }
+  .edu-card ul{
+    margin-top:18px;
+    padding-left:0;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .edu-card li{
+    font-size:13px;
+    color:var(--ink-soft);
+    padding-left:16px;
+    position:relative;
+  }
+  .edu-card li::before{
+    content:'';
+    position:absolute;
+    left:0; top:8px;
+    width:6px; height:1px;
+    background:var(--slate);
+  }
+
+  /* ---------- SKILLS / FEATURES ---------- */
+  .skill-groups{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:28px;
+  }
+  @media (max-width:720px){
+    .skill-groups{grid-template-columns:1fr;}
+  }
+  .skill-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px;
+    background:var(--bg-raised);
+  }
+  .skill-card.building{
+    border-style:dashed;
+    background:var(--amber-soft);
+    border-color:#E8C39A;
+  }
+  .skill-card h3{
+    font-family:var(--mono);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .skill-card.building h3{color:#A1581B;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    font-family:var(--mono);
+    font-size:12px;
+    padding:5px 10px;
+    border-radius:6px;
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .skill-card.building .chip{
+    background:#fff;
+    color:#A1581B;
+    border:1px solid #E8C39A;
+  }
+
+  /* ---------- PROJECTS / MODEL ---------- */
+  .projects{
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .project{
+    background:var(--bg-raised);
+    padding:32px;
+    display:grid;
+    grid-template-columns:200px 1fr;
+    gap:32px;
+    transition:background 0.2s ease;
+  }
+  .project:hover{background:#FBFCFE;}
+  @media (max-width:720px){
+    .project{grid-template-columns:1fr; gap:16px;}
+  }
+  .project-meta{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .project-year{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--slate);
+  }
+  .project-tag{
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 8px;
+    border-radius:5px;
+    width:fit-content;
+  }
+  .project h3{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:20px;
+    margin-bottom:10px;
+  }
+  .project p{color:var(--ink-soft); font-size:14.5px; margin-bottom:12px;}
+  .stack{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .stack span{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--slate);
+    border:1px solid var(--line);
+    padding:3px 8px;
+    border-radius:5px;
+  }
+
+  /* ---------- CONTACT / DEPLOY ---------- */
+  .deploy{
+    border-top:1px solid var(--line);
+    background:var(--ink);
+    color:#fff;
+    padding:96px 0 64px;
+  }
+  .deploy .sec-tag{color:var(--amber);}
+  .deploy h2{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(28px, 4vw, 42px);
+    margin-top:8px;
+    max-width:600px;
+  }
+  .deploy p.lede{
+    color:#A9B0C0;
+    margin-top:16px;
+    max-width:480px;
+    font-size:16px;
+  }
+  .deploy-grid{
+    margin-top:48px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:20px;
+  }
+  @media (max-width:720px){
+    .deploy-grid{grid-template-columns:1fr;}
+  }
+  .deploy-card{
+    border:1px solid #2B3040;
+    border-radius:var(--radius);
+    padding:22px;
+    text-align:left;
+  }
+  .deploy-card .label{
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#7E8AA8;
+    margin-bottom:10px;
+  }
+  .deploy-card .value{
+    font-size:15px;
+    font-weight:500;
+    color:#fff;
+    word-break:break-word;
+  }
+  .deploy-card a{color:#fff;}
+  .deploy-card a:hover{color:var(--amber);}
+
+  footer{
+    margin-top:64px;
+    padding-top:24px;
+    border-top:1px solid #2B3040;
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:12px;
+    color:#7E8AA8;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (max-width:880px){
+    .stages{display:none;}
+  }
+  @media (max-width:720px){
+    .about-grid{grid-template-columns:1fr; gap:32px;}
+    .hero{padding:140px 0 64px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="pipeline-nav">
+  <div class="wrap">
+    <div class="brand">tushar<span>.</span>singh</div>
+    <ul class="stages">
+      <li><a href="#hero" data-stage="hero"><span class="dot"></span>Ingest</a></li>
+      <li><a href="#process" data-stage="process"><span class="dot"></span>Process</a></li>
+      <li><a href="#features" data-stage="features"><span class="dot"></span>Features</a></li>
+      <li><a href="#certifications" data-stage="certifications"><span class="dot"></span>Validation</a></li>
+      <li><a href="#model" data-stage="model"><span class="dot"></span>Model</a></li>
+      <li><a href="#deploy" data-stage="deploy"><span class="dot"></span>Deploy</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="wrap">
+    <div class="eyebrow">Data Science &amp; ML — IIT Madras</div>
+    <h1>I build the pipeline <em>before</em> the prediction.</h1>
+    <p class="lede">Tushar Kumar Singh — Data Science undergraduate at IIT Madras with experience in Python, SQL, Machine Learning, predictive modeling, and data analytics. I approach every problem as a structured pipeline: ingest → clean → engineer → model → evaluate. Currently expanding into AI Engineering, LLM APIs, Prompt Engineering, and Retrieval-Augmented Generation (RAG).</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#model">View Projects</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/tushar-singh-33611a28a/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-ghost" href="#deploy">Get In Touch</a>
+    </div>
+
+    <div class="flow" aria-hidden="true">
+      <div class="flow-stage">
+        <div class="flow-node">RAW</div>
+        <div class="flow-label">Ingest</div>
+      </div>
+      <div class="flow-line"></div>
+      <div class="flow-stage">
+        <div class="flow-node">EDA</div>
+        <div class="flow-label">Clean</div>
+      </div>
+      <div class="flow-line"></div>
+      <div class="flow-stage">
+        <div class="flow-node">FE</div>
+        <div class="flow-label">Features</div>
+      </div>
+      <div class="flow-line"></div>
+      <div class="flow-stage">
+        <div class="flow-node">ML</div>
+        <div class="flow-label">Model</div>
+      </div>
+      <div class="flow-line"></div>
+      <div class="flow-stage">
+        <div class="flow-node">&#10003;</div>
+        <div class="flow-label">Evaluate</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="process">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-tag">Stage 02 — Process</div>
+        <h2>About &amp; education</h2>
+      </div>
+      <p class="sec-note">The cleaning stage: where raw background turns into something structured enough to build on.</p>
+    </div>
+
+    <div class="about-grid">
+      <div class="reveal">
+        <p>I'm a Data Science undergraduate at IIT Madras (B.Sc. in Programming &amp; Data Science, Machine Learning &amp; Data Science track), building a solid base in Python, SQL, and applied machine learning.</p>
+        <p>Most of my project work follows the same shape: ingest the data, clean and explore it, engineer features, select and tune a model, and evaluate it honestly — with fixed seeds so results are reproducible. That same workflow discipline is what I'm now applying to LLM APIs, prompt design, and Retrieval-Augmented Generation, with self-directed work on the OpenAI, Gemini, and Claude APIs.</p>
+        <p>I'm comfortable with relational databases and structured data — schema design, joins, window functions, query optimization — which I think of as the backend that AI applications and chatbots ultimately have to query against. English proficiency: C1+.</p>
+      </div>
+
+      <div class="edu-card reveal">
+        <div class="deg">B.Sc. in Programming &amp; Data Science</div>
+        <div class="inst">Indian Institute of Technology Madras — Online Degree Programme</div>
+        <div class="when">2022 – Present · Expected Graduation: 2027</div>
+        <ul>
+          <li>Data Structures &amp; Algorithms (Python)</li>
+          <li>Database Management Systems (SQL)</li>
+          <li>Machine Learning Foundations</li>
+          <li>Statistics for Data Science</li>
+          <li>Linear Algebra &amp; Calculus</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-tag">Stage 03 — Features</div>
+        <h2>Skills &amp; tools</h2>
+      </div>
+      <p class="sec-note">What goes into the model: the languages, libraries, and habits I draw on for every project.</p>
+    </div>
+
+    <div class="skill-groups">
+      <div class="skill-card reveal">
+        <h3>Languages</h3>
+        <div class="chips">
+          <span class="chip">Python</span>
+          <span class="chip">SQL</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <h3>ML &amp; Data Science</h3>
+        <div class="chips">
+          <span class="chip">Pandas</span>
+          <span class="chip">NumPy</span>
+          <span class="chip">SciPy</span>
+          <span class="chip">Scikit-learn</span>
+          <span class="chip">Matplotlib</span>
+          <span class="chip">Seaborn</span>
+          <span class="chip">Regression</span>
+          <span class="chip">Classification</span>
+          <span class="chip">Clustering</span>
+          <span class="chip">Feature Engineering</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <h3>Databases</h3>
+        <div class="chips">
+          <span class="chip">MySQL</span>
+          <span class="chip">SQLite</span>
+          <span class="chip">Schema Design</span>
+          <span class="chip">Window Functions</span>
+          <span class="chip">Query Optimization</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <h3>Tools</h3>
+        <div class="chips">
+          <span class="chip">Jupyter</span>
+          <span class="chip">Git / GitHub</span>
+          <span class="chip">Google Colab</span>
+          <span class="chip">Excel</span>
+          <span class="chip">Tableau</span>
+        </div>
+      </div>
+
+      <div class="skill-card building reveal" style="grid-column: span 2;">
+        <h3>&#9889; Currently building (self-directed)</h3>
+        <div class="chips">
+          <span class="chip">LLM APIs — OpenAI</span>
+          <span class="chip">Gemini</span>
+          <span class="chip">Claude</span>
+          <span class="chip">Prompt Design</span>
+          <span class="chip">RAG</span>
+          <span class="chip">Vector Databases</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="certifications">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-tag">Stage 03.5 — Validation</div>
+        <h2>Certifications &amp; Experience</h2>
+      </div>
+      <p class="sec-note">Verified learning and practical experience beyond coursework.</p>
+    </div>
+
+    <div class="projects reveal">
+      <div class="project">
+        <div class="project-meta">
+          <span class="project-year">2025</span>
+          <span class="project-tag">Forage</span>
+        </div>
+        <div>
+          <h3>Deloitte Australia Data Analytics Job Simulation</h3>
+          <p>Completed data analysis and forensic technology tasks, created interactive dashboards using Tableau, classified business data in Excel, and delivered data-driven business recommendations.</p>
+          <div class="stack">
+            <span>Excel</span>
+            <span>Tableau</span>
+            <span>Data Analytics</span>
+            <span>Business Intelligence</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-meta">
+          <span class="project-year">2024</span>
+          <span class="project-tag">IIT Madras</span>
+        </div>
+        <div>
+          <h3>Programming in Python — A Grade</h3>
+          <p>Achieved an A grade in Programming in Python through IIT Madras coursework, covering data structures, algorithms, problem solving, and software fundamentals.</p>
+          <div class="stack">
+            <span>Python</span>
+            <span>Algorithms</span>
+            <span>Problem Solving</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <div class="sec-tag">Stage 04 — Model</div>
+        <h2>Projects</h2>
+      </div>
+      <p class="sec-note">Where the pipeline produces something testable — four projects, end to end.</p>
+    </div>
+
+    <div class="projects reveal">
+      <div class="project">
+        <div class="project-meta">
+          <span class="project-year">2024</span>
+          <span class="project-tag">Personal project</span>
+        </div>
+        <div>
+          <h3>Customer Churn Prediction</h3>
+          <p>An end-to-end ML pipeline from data ingestion through cleaning, EDA, feature engineering, model selection, and evaluation. Logistic Regression and Random Forest classifiers, with results made reproducible by fixing random seeds.</p>
+          <div class="stack">
+            <span>Pandas</span><span>Scikit-learn</span><span>Seaborn</span><span>Matplotlib</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-meta">
+          <span class="project-year">2023</span>
+          <span class="project-tag">DBMS course project</span>
+        </div>
+        <div>
+          <h3>Database Design &amp; Query Optimization</h3>
+          <p>Designed a normalized (3NF) relational schema for a simulated e-commerce system covering customers, orders, and inventory. Wrote advanced SQL with multi-table joins, subqueries, aggregations, and window functions (RANK, LAG, LEAD), then analyzed and indexed for performance on large synthetic datasets.</p>
+          <div class="stack">
+            <span>MySQL</span><span>SQL</span><span>Indexing</span><span>Schema Design</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-meta">
+          <span class="project-year">2023</span>
+          <span class="project-tag">Course project</span>
+        </div>
+        <div>
+          <h3>DSA Problem Solver</h3>
+          <p>Implemented 20+ algorithms in Python — sorting, BFS/DFS, Dijkstra's shortest path, and dynamic programming — each with complexity analysis and deterministic, fixed-seed test cases for validation.</p>
+          <div class="stack">
+            <span>Python</span><span>Algorithms</span><span>Complexity Analysis</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project">
+        <div class="project-meta">
+          <span class="project-year">2023 – Present</span>
+          <span class="project-tag">Ongoing</span>
+        </div>
+        <div>
+          <h3>Data Science Competitions</h3>
+          <p>Structured prediction and tabular-data competitions, running the full pipeline from EDA through feature engineering to model tuning and submission. Cross-validation and hyperparameter search (GridSearchCV, RandomizedSearchCV) with ensemble methods like Random Forest and Gradient Boosting.</p>
+          <div class="stack">
+            <span>Pandas</span><span>Seaborn</span><span>Scikit-learn</span><span>Ensembles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="deploy" id="deploy">
+  <div class="wrap">
+    <div class="sec-tag reveal">Stage 05 — Deploy</div>
+    <h2 class="reveal">Ready to put this to work on a real team.</h2>
+    <p class="lede reveal">I'm actively seeking Data Science, Machine Learning, and AI Engineering internship opportunities where I can contribute to real-world projects while continuing to grow my technical expertise. Feel free to connect through LinkedIn or email.</p>
+
+    <div class="deploy-grid reveal">
+      <div class="deploy-card">
+        <div class="label">Email</div>
+        <div class="value"><a href="mailto:dontushar009@gmail.com">dontushar009@gmail.com</a></div>
+      </div>
+      <div class="deploy-card">
+        <div class="label">LinkedIn</div>
+        <div class="value"><a href="https://www.linkedin.com/in/tushar-singh-33611a28a/" target="_blank" rel="noopener">Connect on LinkedIn &#8594;</a></div>
+      </div>
+      <div class="deploy-card">
+        <div class="label">Location</div>
+        <div class="value">Delhi, India</div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Tushar Kumar Singh — Data Science Undergraduate, IIT Madras</span>
+      <span>Building Data Science, Machine Learning, and AI solutions.</span>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // scroll-spy for pipeline nav
+  const sections = document.querySelectorAll('section, header.hero');
+  const links = document.querySelectorAll('.stages a');
+
+  function setActive(){
+    let current = sections[0].id;
+    const offset = 120;
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if(top - offset <= 0) current = sec.id;
+    });
+    links.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('data-stage') === current);
+    });
+  }
+  document.addEventListener('scroll', setActive, {passive:true});
+  setActive();
+
+  // reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.12});
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
